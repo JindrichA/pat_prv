@@ -6,11 +6,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from .. import config
+from .nrem_reference import add_nrem_references, nrem_summary
 from .prv_plot_utils import (
     _add_colored_event_key,
     _add_mean_median_lines,
     _add_metric_legend,
-    _add_summary_line,
     _bin_series_mean_ci,
     _plot_binned_series_with_support,
     _overlay_events_on_single_axis_whole_night,
@@ -224,20 +224,7 @@ def _build_stagegram_and_prv_tv_figure(
     if t_spectral is not None and y_ratio is not None and np.size(y_ratio) == np.size(t_spectral):
         panels.append({"kind": "single", "key": "lf_hf", "ylabel": "LF/HF [-]", "series": [("LF/HF", np.asarray(t_spectral, dtype=float), np.asarray(y_ratio, dtype=float), "tab:purple")]})
 
-    nrem_prv_summary = None
-    if isinstance(sleep_combo_summaries, dict):
-        nrem_item = sleep_combo_summaries.get("nrem")
-        if isinstance(nrem_item, dict):
-            summary_obj = nrem_item.get("prv_summary")
-            if isinstance(summary_obj, dict):
-                nrem_prv_summary = summary_obj
-
-    panel_summary_keys = {
-        "rmssd": [("RMSSD", "rmssd_mean")],
-        "sdnn_ms": [("SDNN", "sdnn_mean")],
-        "lf_hf_power": [("LF", "lf"), ("HF", "hf")],
-        "lf_hf": [("LF/HF", "lf_hf")],
-    }
+    nrem_prv_summary = nrem_summary(sleep_combo_summaries)
 
     if not panels:
         return None
@@ -293,13 +280,7 @@ def _build_stagegram_and_prv_tv_figure(
             plotted_any = True
             _plot_binned_series_with_support(ax, t_bin_h[okb], y_bin[okb], bin_sec=float(getattr(config, "PRV_PLOT_BIN_SEC", 15.0 * 60.0)), color=color, linewidth=1.3, label=label)
             ax.errorbar(t_bin_h[okb], y_bin[okb], yerr=y_ci[okb], fmt="none", elinewidth=0.9, capsize=2, alpha=0.45, color=color, zorder=2)
-            summary_key = None
-            for series_label, candidate_key in panel_summary_keys.get(panel["key"], []):
-                if series_label == label:
-                    summary_key = candidate_key
-                    break
-            nrem_value = None if not isinstance(nrem_prv_summary, dict) or summary_key is None else nrem_prv_summary.get(summary_key)
-            _add_summary_line(ax, nrem_value, color=color)
+            add_nrem_references(ax, nrem_prv_summary, label, color=color, include_mean=True)
         ax.relim()
         ax.autoscale_view()
         _overlay_events_on_single_axis_whole_night(ax=ax, aux_df=aux_df, start_sec=start_sec, end_sec=end_sec, event_spec=event_spec, show_legend_labels=False, event_style="short")
@@ -309,13 +290,7 @@ def _build_stagegram_and_prv_tv_figure(
             ax.set_yscale("log")
         ax.grid(True, alpha=0.75)
         if plotted_any:
-            summary_items = None
-            if panel["key"] == "lf_hf_power":
-                summary_items = [
-                    ("LF NREM mean", "tab:orange"),
-                    ("HF NREM mean", "tab:blue"),
-                ]
-            _add_metric_legend(ax, loc="lower right", fontsize=6, include_summary_lines=plotted_any, summary_color=panel["series"][0][3], summary_items=summary_items, include_median_line=False)
+            ax.legend(loc="lower right", fontsize=5, ncol=2)
 
     if data_axes:
         data_axes[-1].set_xlabel("Time (hours from recording start)")

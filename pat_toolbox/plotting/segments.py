@@ -9,6 +9,7 @@ from matplotlib.ticker import FuncFormatter
 
 from .. import features
 from .prv_plot_utils import _add_colored_event_key
+from .nrem_reference import add_nrem_references, nrem_summary
 from .segment_plot_helpers import (
     _overlay_events_on_axes,
     _plot_segment_hr,
@@ -24,6 +25,22 @@ def _format_hour_tick(x: float, _pos: float) -> str:
     total_minutes = int(round(float(x) * 60.0))
     hours, minutes = divmod(total_minutes, 60)
     return f"{hours:d}:{minutes:02d}"
+
+
+def _add_segment_references(ax, references, metric: str) -> None:
+    # Keep the existing mask/event legend patches when adding reference handles.
+    legend = ax.get_legend()
+    handles = list(legend.legend_handles) if legend is not None else []
+    labels = [text.get_text() for text in legend.get_texts()] if legend is not None else []
+    add_nrem_references(ax, references, metric, color="tab:green")
+    new_handles, new_labels = ax.get_legend_handles_labels()
+    for handle, label in zip(new_handles, new_labels):
+        if label not in labels:
+            handles.append(handle)
+            labels.append(label)
+    ax.autoscale(enable=True, axis="y")
+    if handles:
+        ax.legend(handles, labels, loc="upper right", fontsize=6)
 
 
 def _add_segment_pages_to_pdf(
@@ -51,6 +68,7 @@ def _add_segment_pages_to_pdf(
     hr_calc_raw: Optional[np.ndarray],
     t_hr_edf_raw: Optional[np.ndarray],
     hr_edf_raw: Optional[np.ndarray],
+    sleep_combo_summaries: Optional[dict] = None,
 ) -> None:
     n_samples = len(signal_raw)
     samples_per_segment = int(segment_minutes * 60.0 * sfreq)
@@ -58,6 +76,7 @@ def _add_segment_pages_to_pdf(
     use_hr = features.segment_plot_requested("hr") and t_hr_calc is not None and hr_calc is not None
     use_prv = features.segment_plot_requested("prv") and t_prv is not None and prv_clean is not None and np.size(prv_clean) > 0
     use_prv_sdnn = use_prv and prv_sdnn_clean is not None and np.size(prv_sdnn_clean) == np.size(t_prv)
+    references = nrem_summary(sleep_combo_summaries)
 
     for start in range(0, n_samples, samples_per_segment):
         end = min(start + samples_per_segment, n_samples)
@@ -104,11 +123,13 @@ def _add_segment_pages_to_pdf(
         prv_ylim = None
         if ax_prv is not None and t_prv is not None and prv_clean is not None:
             _plot_segment_prv(ax_prv, t_prv, prv_clean, prv_raw, seg_start_sec, seg_end_sec, exclusion_zones, t_h_start, t_h_end, aux_df=aux_df, ylabel="RMSSD [ms]", empty_text="PRV: no valid RMSSD windows in this segment", clean_label="PRV RMSSD (final-analysis)", raw_label="PRV RMSSD (pre-final exclusion)")
+            _add_segment_references(ax_prv, references, "RMSSD")
             prv_ylim = ax_prv.get_ylim()
 
         prv_sdnn_ylim = None
         if ax_prv_sdnn is not None and t_prv is not None and prv_sdnn_clean is not None:
             _plot_segment_prv(ax_prv_sdnn, t_prv, prv_sdnn_clean, prv_sdnn_raw, seg_start_sec, seg_end_sec, exclusion_zones, t_h_start, t_h_end, aux_df=aux_df, ylabel="SDNN [ms]", empty_text="PRV: no valid SDNN windows in this segment", clean_label="PRV SDNN (final-analysis)", raw_label="PRV SDNN (pre-final exclusion)")
+            _add_segment_references(ax_prv_sdnn, references, "SDNN")
             prv_sdnn_ylim = ax_prv_sdnn.get_ylim()
 
         _overlay_events_on_axes(aux_df, seg_start_sec, seg_end_sec, ax_hr=ax_hr, ax_prv=ax_prv if use_prv else None, ax_prv_sdnn=ax_prv_sdnn if use_prv_sdnn else None, hr_ylim=hr_ylim, prv_ylim=prv_ylim, prv_sdnn_ylim=prv_sdnn_ylim, event_spec=event_spec)

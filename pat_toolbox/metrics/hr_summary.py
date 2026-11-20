@@ -363,6 +363,17 @@ def append_hr_prv_summary(
         ("pct_above_p90", "pct_above_p90"),
     ]
 
+    def _export_prv_distributions(prefix: str, summary: Dict[str, Any]) -> None:
+        for metric in ["rmssd", "sdnn"]:
+            for src_suffix, dst_suffix in time_distribution_fields:
+                row[f"{prefix}_{metric}_{dst_suffix}"] = summary.get(f"{metric}_{src_suffix}", np.nan)
+        for src, dst in ipi_summary_fields:
+            row[f"{prefix}_{dst}"] = summary.get(src, np.nan)
+        for metric, units in [("lf_fixed", "ms2"), ("hf_fixed", "ms2"), ("lf_hf_fixed", "")]:
+            for src_suffix, dst_suffix in fixed_spectral_distribution_fields:
+                unit_suffix = f"_{units}" if units and dst_suffix in {"p25", "p75", "p90", "iqr"} else ""
+                row[f"{prefix}_{metric}_{dst_suffix}{unit_suffix}"] = summary.get(f"{metric}_{src_suffix}", np.nan)
+
     if features.is_enabled("prv") and prv_summary is not None:
         row.update(
             {
@@ -504,45 +515,21 @@ def append_hr_prv_summary(
                 ("rmssd_median", "rmssd_median_ms"),
                 ("rmssd_valid_min", "rmssd_valid_min"),
                 ("rmssd_valid_pct", "rmssd_valid_pct"),
-                ("rmssd_p25", "rmssd_p25"),
-                ("rmssd_p75", "rmssd_p75"),
-                ("rmssd_p90", "rmssd_p90"),
-                ("rmssd_iqr", "rmssd_iqr"),
-                ("rmssd_p75_over_median", "rmssd_p75_over_median"),
-                ("rmssd_p90_over_median", "rmssd_p90_over_median"),
                 ("sdnn_mean", "sdnn_mean_ms"),
                 ("sdnn_median", "sdnn_median_ms"),
                 ("sdnn_valid_min", "sdnn_valid_min"),
                 ("sdnn_valid_pct", "sdnn_valid_pct"),
-                ("sdnn_p25", "sdnn_p25"),
-                ("sdnn_p75", "sdnn_p75"),
-                ("sdnn_p90", "sdnn_p90"),
-                ("sdnn_iqr", "sdnn_iqr"),
-                ("sdnn_p75_over_median", "sdnn_p75_over_median"),
-                ("sdnn_p90_over_median", "sdnn_p90_over_median"),
-                ("ipi_mean_ms", "ipi_mean_ms"),
-                ("ipi_median_ms", "ipi_median_ms"),
-                ("ipi_std_ms", "ipi_std_ms"),
-                ("ipi_valid_n", "ipi_valid_n"),
                 ("lf_fixed_mean", "lf_fixed_mean_ms2"),
                 ("lf_fixed_median", "lf_fixed_median_ms2"),
-                ("lf_fixed_p75", "lf_fixed_p75_ms2"),
-                ("lf_fixed_p90", "lf_fixed_p90_ms2"),
-                ("lf_fixed_iqr", "lf_fixed_iqr_ms2"),
                 ("hf_fixed_mean", "hf_fixed_mean_ms2"),
                 ("hf_fixed_median", "hf_fixed_median_ms2"),
-                ("hf_fixed_p75", "hf_fixed_p75_ms2"),
-                ("hf_fixed_p90", "hf_fixed_p90_ms2"),
-                ("hf_fixed_iqr", "hf_fixed_iqr_ms2"),
                 ("lf_hf_fixed_mean", "lf_hf_fixed_mean"),
                 ("lf_hf_fixed_median", "lf_hf_fixed_median"),
-                ("lf_hf_fixed_p75", "lf_hf_fixed_p75"),
-                ("lf_hf_fixed_p90", "lf_hf_fixed_p90"),
-                ("lf_hf_fixed_iqr", "lf_hf_fixed_iqr"),
                 ("lf_hf_fixed_n_windows_valid", "lf_hf_fixed_n_windows_valid"),
                 ("lf_hf_fixed_valid_min", "lf_hf_fixed_valid_min"),
             ]:
                 row[f"{prefix}_{dst}"] = half_summary.get(src, np.nan)
+            _export_prv_distributions(prefix, half_summary)
 
     if has_aux_summary_context and aux_df is not None and hasattr(aux_df, "__len__"):
         try:
@@ -609,28 +596,14 @@ def append_hr_prv_summary(
                     ("sdnn_median", "sdnn_median_ms"),
                     ("rmssd_valid_min", "rmssd_valid_min"),
                     ("rmssd_valid_pct", "rmssd_valid_pct"),
-                    ("rmssd_p75", "rmssd_p75"),
-                    ("rmssd_p90", "rmssd_p90"),
-                    ("rmssd_iqr", "rmssd_iqr"),
-                    ("rmssd_p90_over_median", "rmssd_p90_over_median"),
                     ("sdnn_valid_min", "sdnn_valid_min"),
                     ("sdnn_valid_pct", "sdnn_valid_pct"),
-                    ("sdnn_p75", "sdnn_p75"),
-                    ("sdnn_p90", "sdnn_p90"),
-                    ("sdnn_iqr", "sdnn_iqr"),
-                    ("sdnn_p90_over_median", "sdnn_p90_over_median"),
-                    ("ipi_mean_ms", "ipi_mean_ms"),
-                    ("ipi_median_ms", "ipi_median_ms"),
-                    ("ipi_std_ms", "ipi_std_ms"),
                     ("lf_fixed_mean", "lf_fixed_mean_ms2"),
                     ("lf_fixed_median", "lf_fixed_median_ms2"),
-                    ("lf_fixed_p90", "lf_fixed_p90_ms2"),
                     ("hf_fixed_mean", "hf_fixed_mean_ms2"),
                     ("hf_fixed_median", "hf_fixed_median_ms2"),
-                    ("hf_fixed_p90", "hf_fixed_p90_ms2"),
                     ("lf_hf_fixed_median", "lf_hf_fixed_median"),
                     ("lf_hf_fixed_mean", "lf_hf_fixed_mean"),
-                    ("lf_hf_fixed_p90", "lf_hf_fixed_p90"),
                     ("lf_hf_fixed_n_windows_valid", "lf_hf_fixed_n_windows_valid"),
                     ("lf_hf_fixed_n_windows_total", "lf_hf_fixed_n_windows_total"),
                     ("lf_hf_fixed_valid_pct", "lf_hf_fixed_valid_pct"),
@@ -640,6 +613,18 @@ def append_hr_prv_summary(
                     ("lf_hf_fixed_hop_sec", "lf_hf_fixed_hop_sec"),
                 ]:
                     row[f"{prefix}_{dst}"] = prv_item.get(src, np.nan)
+                _export_prv_distributions(prefix, prv_item)
+
+    # Retain the selected-policy aliases used by the historical Diego export.
+    if features.is_enabled("prv"):
+        for alias, source in [
+            ("selected_lf", "selected_lf_fixed_mean_ms2"),
+            ("selected_lf_fixed_median", "selected_lf_fixed_median_ms2"),
+            ("selected_hf", "selected_hf_fixed_mean_ms2"),
+            ("selected_hf_fixed_median", "selected_hf_fixed_median_ms2"),
+            ("selected_lf_hf", "selected_lf_hf_fixed_mean"),
+        ]:
+            row[alias] = row.get(source, np.nan)
 
     base_order = [
         "edf_file",

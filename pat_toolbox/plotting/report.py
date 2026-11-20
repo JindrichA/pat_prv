@@ -101,6 +101,7 @@ def plot_pat_and_hr_segments_to_pdf(
         hr_calc_raw=hr_calc_raw,
         t_hr_edf_raw=None,
         hr_edf_raw=None,
+        sleep_combo_summaries=sleep_combo_summaries,
     )
 
     _write_report_pdf(

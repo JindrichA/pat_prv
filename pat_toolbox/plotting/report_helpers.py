@@ -16,6 +16,7 @@ from .feature_overview_builders import (
 )
 from .figures_prv import _build_stagegram_and_prv_tv_figure
 from .figures_summary import _build_sleep_stagegram_figure, build_summary_pages
+from .nrem_reference import nrem_summary
 from .segments import _add_segment_pages_to_pdf
 from .specs import active_event_plot_spec
 from .utils import _compute_exclusion_zones, _infer_edf_base
@@ -150,8 +151,10 @@ def _build_feature_overview_figures(
     prv_rmssd_raw,
     prv_tv,
     prv_mask_info,
+    sleep_combo_summaries=None,
 ) -> list[Any]:
     figs: list[Any] = []
+    nrem_prv_summary = nrem_summary(sleep_combo_summaries)
 
     if features.is_enabled("hr"):
         fig = _build_hr_overview_figure(
@@ -178,6 +181,7 @@ def _build_feature_overview_figures(
             duration_sec_fallback=duration_sec,
             event_spec=event_spec,
             prv_mask_info=prv_mask_info,
+            nrem_prv_summary=nrem_prv_summary,
         )
         if fig is not None:
             figs.append(fig)
@@ -197,6 +201,8 @@ def _build_feature_overview_figures(
                 duration_sec_fallback=duration_sec,
                 event_spec=event_spec,
                 prv_mask_info=prv_mask_info,
+                nrem_prv_summary=nrem_prv_summary,
+                nrem_metric="SDNN",
             )
             if fig is not None:
                 figs.append(fig)
@@ -218,6 +224,7 @@ def _build_feature_overview_figures(
                 event_spec=event_spec,
                 yscale="log",
                 prv_mask_info=prv_mask_info,
+                nrem_prv_summary=nrem_prv_summary,
             )
             if fig is not None:
                 figs.append(fig)
@@ -235,6 +242,8 @@ def _build_feature_overview_figures(
                 duration_sec_fallback=duration_sec,
                 event_spec=event_spec,
                 prv_mask_info=prv_mask_info,
+                nrem_prv_summary=nrem_prv_summary,
+                nrem_metric="LF/HF",
             )
             if fig is not None:
                 figs.append(fig)
@@ -307,6 +316,7 @@ def _build_report_figures(
         prv_rmssd_raw=prv_rmssd_raw,
         prv_tv=prv_tv,
         prv_mask_info=prv_mask_info,
+        sleep_combo_summaries=sleep_combo_summaries,
     )
 
     return {

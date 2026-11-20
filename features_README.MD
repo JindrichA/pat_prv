@@ -4,6 +4,31 @@ This file summarizes the feature families and exported values used in the curren
 
 For a methods-style processing description with current configuration values, see `RESEARCH_METHODS_README.md`.
 
+## PRV Distribution Exports
+
+The grouped summary exports the same distribution fields under `selected_*`,
+`nrem_first_half_*`, `nrem_second_half_*`, and every `combo_*` sleep subset:
+
+| Metric family | Quartile/IQR field examples | Units |
+| --- | --- | --- |
+| RMSSD | `combo_nrem_rmssd_p25`, `_p75`, `_iqr` | ms |
+| SDNN | `combo_nrem_sdnn_p25`, `_p75`, `_iqr` | ms |
+| IPI | `combo_nrem_ipi_p25_ms`, `_p75_ms`, `_iqr_ms` | ms |
+| LF | `combo_nrem_lf_fixed_p25_ms2`, `_p75_ms2`, `_iqr_ms2` | ms² |
+| HF | `combo_nrem_hf_fixed_p25_ms2`, `_p75_ms2`, `_iqr_ms2` | ms² |
+| LF/HF | `combo_nrem_lf_hf_fixed_p25`, `_p75`, `_iqr` | dimensionless |
+
+All families also export p90, p75/median and p90/median. RMSSD, SDNN, LF, HF,
+and LF/HF export percentages strictly above p75/p90. IPI additionally exports
+mean, median, sample standard deviation, and valid-interval count. Ratios with a
+zero median and missing statistics are empty cells. Legacy `selected_lf`,
+`selected_hf`, `selected_lf_hf` and LF/HF-power median aliases are retained for
+compatibility with Diego's earlier export; explicit fixed-window names are preferred.
+
+PRV plot references use the `combo_nrem` median, p25 and p75 directly. The
+distance between p25 and p75 is IQR. Full-night and segment figures share the
+same references; they do not use segment-local or display-bin percentiles.
+
 ## Terminology
 
 - `PAT` = Peripheral Arterial Tone.

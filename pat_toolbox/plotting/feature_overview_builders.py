@@ -8,6 +8,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
 from .. import config, masking, sleep_mask
+from .nrem_reference import add_nrem_references
 from .prv_plot_utils import _add_colored_event_key, _overlay_events_on_single_axis_whole_night, _shade_prv_mask_layers
 from .specs import DEFAULT_EVENT_PLOT_SPEC, EventSpec
 from .utils import _add_exclusion_spans, _shade_masked_regions
@@ -280,6 +281,7 @@ def _build_prv_rmssd_overview_figure(
     duration_sec_fallback: float,
     event_spec: Sequence[EventSpec] = DEFAULT_EVENT_PLOT_SPEC,
     prv_mask_info: Optional[Dict[str, object]] = None,
+    nrem_prv_summary: Optional[Dict[str, float]] = None,
 ) -> Optional[Any]:
     if t_prv is None or prv_clean is None or t_prv.size == 0:
         return None
@@ -320,6 +322,7 @@ def _build_prv_rmssd_overview_figure(
         )
         if np.any(np.isfinite(yc)):
             ax.plot(th, np.ma.masked_invalid(yc), label="Final-analysis RMSSD", linewidth=1.2, color="tab:green", zorder=2)
+        add_nrem_references(ax, nrem_prv_summary, "RMSSD", color="tab:green")
         if idx == 0:
             ax.legend(loc="lower right", fontsize=5)
 
@@ -341,6 +344,8 @@ def _build_single_series_overview_figure(
     event_spec: Sequence[EventSpec] = DEFAULT_EVENT_PLOT_SPEC,
     yscale: Optional[str] = None,
     prv_mask_info: Optional[Dict[str, object]] = None,
+    nrem_prv_summary: Optional[Dict[str, float]] = None,
+    nrem_metric: Optional[str] = None,
 ) -> Optional[Any]:
     if t_sec is None or y is None or np.size(t_sec) == 0 or np.size(y) != np.size(t_sec):
         return None
@@ -383,6 +388,11 @@ def _build_single_series_overview_figure(
         if yscale is not None:
             ax.set_yscale(yscale)
 
+        if nrem_metric is not None:
+            add_nrem_references(ax, nrem_prv_summary, nrem_metric, color=color)
+            if ax.get_legend_handles_labels()[0]:
+                ax.legend(loc="lower right", fontsize=5)
+
     return _finalize_overview_figure(fig, axes, ylabel)
 
 
@@ -399,6 +409,7 @@ def _build_multi_series_overview_figure(
     event_spec: Sequence[EventSpec] = DEFAULT_EVENT_PLOT_SPEC,
     yscale: Optional[str] = None,
     prv_mask_info: Optional[Dict[str, object]] = None,
+    nrem_prv_summary: Optional[Dict[str, float]] = None,
 ) -> Optional[Any]:
     if t_sec is None or np.size(t_sec) == 0 or not series:
         return None
@@ -473,10 +484,14 @@ def _build_multi_series_overview_figure(
                 zorder=2,
             )
             any_plotted = True
+            if spec.get("label") in {"LF", "HF"}:
+                add_nrem_references(
+                    ax, nrem_prv_summary, spec["label"],
+                    color=str(spec.get("color", "tab:blue")),
+                )
         if yscale is not None:
             ax.set_yscale(yscale)
         if idx == 0 and any_plotted:
-            ax.legend(loc="lower right", fontsize=5)
+            ax.legend(loc="lower right", fontsize=5, ncol=2)
 
     return _finalize_overview_figure(fig, axes, ylabel)
-

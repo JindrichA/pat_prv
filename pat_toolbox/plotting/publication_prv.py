@@ -10,6 +10,7 @@ from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from .. import config, masking, paths, sleep_mask
 from ..core.pr_cleaning import detect_pat_peaks
 from ..io_aux_csv import compute_sleep_timing_from_aux
+from .nrem_reference import add_nrem_references, nrem_summary
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -374,6 +375,7 @@ def save_publication_prv_png(
     prv_tv: Optional[Dict[str, np.ndarray]],
     aux_df: Optional["pd.DataFrame"],
     prv_mask_info: Optional[Dict[str, object]],
+    sleep_combo_summaries: Optional[Dict[str, Dict[str, object]]] = None,
 ) -> Optional[Path]:
     if not bool(getattr(config, "EXPORT_PUBLICATION_PRV_PNG", False)):
         return None
@@ -483,6 +485,18 @@ def save_publication_prv_png(
     ax_ratio.set_xlabel("Time within selected NREM segment [min]")
     ax_ratio.grid(True, alpha=0.35)
     ax_ratio.set_xlim(0.0, max(0.0, (end_sec - start_sec) / 60.0))
+
+    references = nrem_summary(sleep_combo_summaries)
+    for ax, metric, color in [
+        (ax_rmssd, "RMSSD", "tab:green"),
+        (ax_sdnn, "SDNN", "tab:green"),
+        (ax_lfhf, "LF", "tab:orange"),
+        (ax_lfhf, "HF", "tab:blue"),
+        (ax_ratio, "LF/HF", "tab:purple"),
+    ]:
+        add_nrem_references(ax, references, metric, color=color)
+        if ax.get_legend_handles_labels()[0]:
+            ax.legend(loc="upper right", fontsize=6, ncol=2 if ax is ax_lfhf else 1)
 
     segment_min = (end_sec - start_sec) / 60.0
     segment_min_label = f"{segment_min:g}min"

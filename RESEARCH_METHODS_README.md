@@ -4,6 +4,25 @@ This document describes the current signal-processing workflow used in this repo
 
 It is written as a methods-style reference for research reporting. It explains, step by step, how features are derived from the EDF and auxiliary CSV inputs, how exclusion is applied, how sleep-stage policies are handled, and which calculations are active in the current setup.
 
+## NREM Distribution References
+
+PRV figures use the whole-night clean-NREM summary produced by
+`summarize_prv_from_pr(..., include_set={1, 2})`. RMSSD and SDNN references are
+percentiles of their finite clean sliding-window estimates. IPI statistics use
+finite cleaned PAT pulse intervals. LF, HF and LF/HF references are percentiles
+of accepted fixed-window spectral estimates, not the sliding spectral traces.
+The existing sleep/event/quality/desaturation exclusions and window acceptance
+rules apply before summarization.
+
+Percentiles use NumPy's default linear interpolation. IQR is p75 − p25 in the
+metric's native units, not a confidence interval or standard error. Dotted
+horizontal lines mark the NREM median; dashed lines mark p25 and p75. NREM means
+remain dash-dot references in the hypnogram/PRV figure. Display binning, upper-tail
+display clipping, and selection of a shorter publication segment do not alter
+these reference values. The same values are exported under `combo_nrem_*`.
+Unavailable NREM statistics are omitted; nonpositive power references are not
+drawn on logarithmic LF/HF axes. IPI is a CSV covariate, with no new IPI plot.
+
 Terminology used below:
 
 - `PAT` = Peripheral Arterial Tone.

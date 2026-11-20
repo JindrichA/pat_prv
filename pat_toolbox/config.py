@@ -391,6 +391,8 @@ PRV_TV_MAX_TACHO_GAP_SEC = 6.0
 
 # Fixed y-lims are useful when comparing many nights visually.
 PRV_PLOT_USE_FIXED_YLIMS = False
+# Whole-night clean-NREM median (dotted) and p25/p75 (dashed), from combo_nrem.
+PRV_PLOT_NREM_REFERENCES = True
 PRV_PLOT_RMSSD_YLIM = (0.0, 80.0)
 PRV_PLOT_SDNN_YLIM = (0.0, 150.0)
 PRV_PLOT_LFHF_POWER_YLIM = (1.0, 10000.0)

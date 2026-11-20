@@ -107,6 +107,7 @@ def build_publication_prv_png_step(ctx: RecordingContext) -> None:
             prv_tv=ctx.prv_tv,
             aux_df=ctx.aux_df,
             prv_mask_info=ctx.prv_mask_info,
+            sleep_combo_summaries=ctx.sleep_combo_summaries,
         )
         if ctx.publication_prv_png_path is not None:
             print(f"  Saved publication PRV PNG to: {ctx.publication_prv_png_path}")

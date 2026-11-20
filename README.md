@@ -40,6 +40,33 @@ If you are opening this repository for the first time, the shortest practical pa
 
 The rest of this README explains what the pipeline computes, how the codebase is organized, and which config groups control the main steps.
 
+## NREM Quartiles In PRV Figures
+
+Running `python main.py` retains the existing report, CSV, and optional publication
+PNG outputs. With the default `prv` and `sleep_combo_summary` features enabled,
+PRV plots show **whole-night clean-NREM median (dotted)** and **p25/p75 (dashed)**
+for RMSSD, SDNN, LF, HF, and LF/HF. The interval between the dashed lines is the
+NREM interquartile range (IQR = p75 − p25). The hypnogram/PRV figure retains NREM
+means as dash-dot lines.
+
+References appear in the hypnogram/PRV page, each metric's overview, the RMSSD/SDNN
+report segments, and the representative NREM publication PNG. Legend labels
+include values and units. They are the exact `combo_nrem_*` summary statistics,
+not percentiles of display bins or the visible segment. LF/HF power references
+use valid fixed spectral windows. Each segment retains the same whole-night
+reference. Missing statistics are omitted; no NREM data is replaced by zero.
+
+Set `PRV_PLOT_NREM_REFERENCES = False` to hide these reference lines. NREM
+references require `sleep_combo_summary`; disabling that feature omits the lines.
+This does not change pulse detection, PR cleaning, exclusion policy, window sizes,
+or the metric calculations.
+
+Focused regression checks (with `requirements.txt` dependencies installed):
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## What The Project Does
 
 - Reads PAT-centered EDF recordings.
