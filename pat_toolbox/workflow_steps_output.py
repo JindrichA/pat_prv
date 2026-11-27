@@ -7,6 +7,28 @@ from .metrics import hr as hr_metrics
 from .metrics import prv as prv_metrics
 
 
+def build_publication_methods_step(ctx: RecordingContext) -> None:
+    ctx.publication_methods_paths = None
+    if not getattr(config, "EXPORT_PUBLICATION_METHODS", False):
+        return
+    cases = {str(case).lstrip("0") for case in getattr(config, "PUBLICATION_METHODS_CASE_IDS", ())}
+    if cases and ctx.edf_base.split("_", 1)[0].lstrip("0") not in cases:
+        return
+    if not features.is_enabled("prv"):
+        return
+    from .publication_methods_export import export_compact_methods, export_publication_methods
+
+    try:
+        ctx.publication_methods_paths = export_publication_methods(ctx)
+        print(f"  Saved publication methods bundle to: {ctx.publication_methods_paths['pdf']}")
+        if ctx.edf_base.split("_", 1)[0].lstrip("0") == str(config.PUBLICATION_COMPACT_CASE_ID).lstrip("0"):
+            compact = export_compact_methods(ctx.publication_methods_paths["json"])
+            ctx.publication_methods_paths.update({"compact_" + key: value for key, value in compact.items()})
+            print(f"  Saved compact journal figure to: {compact['pdf']}")
+    except Exception as exc:
+        print(f"  WARNING: could not create methods figure for {ctx.edf_path.name}: {exc}")
+
+
 def build_pdf_step(ctx: RecordingContext) -> None:
     if not features.is_enabled("report_pdf"):
         ctx.pdf_path = None

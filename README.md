@@ -67,6 +67,97 @@ Focused regression checks (with `requirements.txt` dependencies installed):
 python -m unittest discover -s tests -v
 ```
 
+## Publication Methods Figure — Cases 67220 And 75318
+
+Run **`make_publication_figures.py` directly in the IDE** (same interpreter and
+working directory as `main.py`), or:
+
+```bash
+python make_publication_figures.py
+python make_publication_figures.py --cases 67220 75318
+```
+
+This reads the real EDF/CSV recordings from `EDF_FOLDER`, uses the current
+scientific settings, and writes one three-part figure per recording:
+
+1. Raw and filtered PAT, detected pulse peaks, matching pulse intervals, and
+   sequential whole-recording artifact/eligibility counts.
+2. Two explanatory branches: successive differences (RMSSD) and interval spread
+   (SDNN), alongside the actual interval trace and Welch spectrum with LF/HF-band
+   areas. LF and HF are separate metrics; no ratio or sympathovagal balance is shown.
+3. The hypnogram and overnight RMSSD, SDNN, LF and HF, with whole-night NREM
+   median, p25/p75 boundaries, shaded IQR, and numerical NREM summaries.
+
+With the default two cases, the script also creates **one integrated manuscript
+figure**, `PRV_methods__cases_67220_75318.png` (plus vector PDF/SVG). The methods
+pathway appears once, using case 67220; both overnight examples appear side by side
+below it. Corresponding metrics share vertical scales, while each case retains
+its own recorded duration and NREM median/IQR. The combined figure has its own
+caption and provenance manifest referencing the exact two input data bundles.
+
+For the main manuscript, the script also exports a **compact single-case figure**
+for `PUBLICATION_COMPACT_CASE_ID` (default `75318`):
+`PRV_methods__case_75318__compact.png`, `.pdf`, and `.svg`, with a caption and
+source-bundle manifest. It is laid out at **180 × 210 mm**, with labels at least
+**7 pt at final size**, and a 600-DPI PNG. It uses three concise rows: pulse
+detection/quality control, metric interpretation, and one overnight hypnogram
+plus the four metric traces with NREM median/IQR. The spectral illustration
+focuses on 0.04–0.40 Hz; the underlying spectrum is unchanged.
+
+The revised compact figure shows successive-difference squares (area = Δ²), a
+mean-area square whose side is the excerpt RMS, and the real two-minute interval
+tachogram before its spectrum. The full-window robust RMSSD remains separately
+labeled. LF/HF are band areas in ms², not density peaks in ms²/Hz. The QC box lists
+the configured interval and event exclusions.
+
+Its overnight curves use **all stages, including wake and respiratory-event
+periods**, after interval cleaning but before analysis stage/event exclusions.
+This is a separate display stream; NREM median/IQR still use the original
+event-clean `combo_nrem` reference, including **light and deep sleep**. Dotted
+connectors bridge any unavailable display bins only; they do not fill estimates.
+The IQR is the central 50%, not a range covering all deep-sleep excursions.
+
+Older saved bundles need one source-verified refresh to add this display stream
+and independently audit NREM RMSSD quartiles. The original bundle is retained:
+
+```bash
+python make_publication_figures.py --revise-compact-from-bundle /path/to/case75318.json
+```
+
+An optional `--output-folder /path/to/output` sets the revision destination.
+
+```bash
+python make_publication_figures.py --compact-from-bundle /path/to/case75318.json
+```
+
+`main.py` exports the compact version too when it processes the configured compact
+case. The refreshed JSON bundle can be used to redesign the artwork without rerunning
+scientific calculations.
+
+To recompose existing data bundles without recalculating the recordings:
+
+```bash
+python make_publication_figures.py --from-bundles /path/to/case67220.json /path/to/case75318.json
+```
+
+Outputs go to `PublicationMethods__<run suffix>/` under `BASE_OUTPUT_DIR`:
+**400-DPI PNG, vector PDF, editable SVG, a caption TXT, and a data/provenance JSON**.
+The JSON contains EDF/CSV SHA-256 hashes, scientific settings, exact example-window
+samples and PSD, overnight arrays, sleep stages, and NREM statistics. The methods
+example is the first chronological NREM window passing both calculation gates;
+no synthetic beats, fabricated artifacts, or idealized oscillations are inserted.
+
+`main.py` also exports this bundle when it encounters a case listed in
+`PUBLICATION_METHODS_CASE_IDS` and `EXPORT_PUBLICATION_METHODS` is true. Its
+existing `MAX_FILES` limit still applies. The dedicated script selects the named
+cases directly, independently of `MAX_FILES`, and does not create the full batch
+report. Existing report and publication-segment outputs remain available through
+`main.py`. PRV and sleep-combination summary features must be enabled.
+
+The primary figure retains measured units. LF and HF overnight axes are logarithmic;
+no within-recording z-scoring is applied. Final journal sizing can use the vector
+artwork without sacrificing waveform resolution or converting labels to pixels.
+
 ## What The Project Does
 
 - Reads PAT-centered EDF recordings.

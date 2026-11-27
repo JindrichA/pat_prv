@@ -23,6 +23,63 @@ these reference values. The same values are exported under `combo_nrem_*`.
 Unavailable NREM statistics are omitted; nonpositive power references are not
 drawn on logarithmic LF/HF axes. IPI is a CSV covariate, with no new IPI plot.
 
+## Real-Recording Methods Illustration
+
+The methods figure uses the shared peak detector and the existing cleaned-interval
+stream. Its artifact box reports sequential exclusions: interval cleaning, then
+the selected sleep policy, then the union of respiratory-event, quality, and
+desaturation exclusions among sleep-eligible intervals. Counts are interval
+counts rather than time coverage; overlapping event masks are counted once.
+
+The illustrative center is selected chronologically on the same recording-anchored
+fixed spectral grid used by the production analysis. The full time-domain and
+spectral spans must be scored NREM, and each window must pass the existing metric
+acceptance gates. No selection by effect magnitude or spectrum appearance is used.
+If no eligible example exists, the export reports an unavailable figure rather
+than constructing an artificial example.
+
+The RMSSD excerpt visualizes neighboring retained intervals; its numerical estimate
+uses the complete accepted time-domain window and the existing hard-cap/MAD rejection
+of successive differences. SDNN uses the same window's sample standard deviation.
+The spectral panel uses `tachogram_psd_from_pr`, converting s²/Hz to ms²/Hz; shaded
+band samples and trapezoidal integration match `_lf_hf_from_pr` exactly, including
+half-open LF [0.04, 0.15) and HF [0.15, 0.40) Hz boundaries. LF and HF are presented
+as slower/faster interval rhythms, not as specific autonomic branches.
+
+Overnight curves use the currently selected analysis policy and un-clipped display-bin
+means, preserving NaN bins as gaps. NREM reference bands are from the native valid
+window distributions. Original units and logarithmic LF/HF-power axes are retained;
+there is no log-z-score transformation. Figure provenance contains the exact source
+hashes, settings, selected intervals, spectrum, metric arrays, and sleep stages.
+
+### Revised compact manuscript figure
+
+The compact single-case version additionally draws five successive differences
+from six chronological real intervals as squares with sides |Δ| and areas Δ².
+An orange square has their mean area; its side is √mean(Δ²). That excerpt value
+is explicitly distinct from the full-window robust RMSSD. The full estimator
+continues to use its configured hard-cap/MAD difference rejection.
+
+The spectrum is preceded by the actual two-minute interval tachogram used by
+Welch. A second-order 0.04–0.15-Hz Butterworth forward/backward-filtered overlay,
+restored to the interval mean, illustrates the slower component. It is not used
+to estimate LF power. Integrating PSD (ms²/Hz) over a band (Hz) gives power (ms²);
+LF/HF here are band areas, not peak heights or autonomic-branch measurements.
+
+Only the revised compact figure uses a separate **all-stage, pre-event-exclusion
+display stream** computed from physiologically/interval-cleaned data with the
+same metric helpers and window gates. Wake, REM, and respiratory-event periods
+can therefore be shown continuously. Dotted connectors bridge residual missing
+display bins without filling values or entering statistics. Original analysis
+arrays and other report/figure surfaces retain their existing policy.
+
+NREM reference values remain the original `combo_nrem` distributions: interval
+inputs include light **and deep** sleep and exclude configured respiratory/event
+windows. As in the existing combo summary, valid window centers are not again
+stage-masked. The bundle records retained interval counts and valid RMSSD centers
+by stage, and independently recomputes the RMSSD quartiles. The IQR contains the
+central 50% of pooled estimates, not every excursion in each contributing stage.
+
 Terminology used below:
 
 - `PAT` = Peripheral Arterial Tone.

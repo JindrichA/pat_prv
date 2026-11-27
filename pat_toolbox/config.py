@@ -27,14 +27,14 @@ EDF_FOLDER = Path(
 
 
 # Set to an integer for short debug runs, or keep None to process everything.
-MAX_FILES = 5
+MAX_FILES = None
 
 # RUN_ID is generated automatically at import time.
 RUN_ID = datetime.now().strftime("%Y%m%d_%H%M%S")
 
 # RUN_TAG is the human-readable label to help distinguish parameter sweeps.
 # Changing it affects output folder names only; it does not change calculations.
-RUN_TAG = "RMSSD_times"
+RUN_TAG = "PRV_DISC"
 
 # Top-level feature selection. These switches are meant to answer the question
 # "what should this run produce?". If a feature is disabled here, the goal is to
@@ -66,6 +66,17 @@ PUBLICATION_PRV_SELECTION_STEP_SEC = 30.0
 PUBLICATION_PRV_DPI = 600
 PUBLICATION_PRV_SHOW_PEAK_ZOOM = True
 PUBLICATION_PRV_PEAK_ZOOM_SEC = 20.0
+
+# Real-recording methods figure: waveform -> intervals -> quality control -> PRV.
+# main.py exports it for matching cases encountered in its normal file selection.
+# Run make_publication_figures.py in the IDE to generate these cases directly.
+EXPORT_PUBLICATION_METHODS = True
+PUBLICATION_METHODS_CASE_IDS = ("67220", "75318")
+PUBLICATION_METHODS_DPI = 400
+PUBLICATION_METHODS_PAT_SEC = 12.0
+PUBLICATION_METHODS_BIN_SEC = 300.0
+PUBLICATION_COMPACT_CASE_ID = "75318"
+PUBLICATION_COMPACT_DPI = 600
 
 
 def _slug(s: str) -> str:
@@ -178,6 +189,7 @@ OUTPUT_SUBFOLDER = f"ViewPatPlotsOverlay__{run_suffix()}"
 HR_OUTPUT_SUBFOLDER = f"HR__{run_suffix()}"
 PRV_OUTPUT_SUBFOLDER = f"PRV__{run_suffix()}"
 PUBLICATION_PRV_OUTPUT_SUBFOLDER = f"PublicationPRV__{run_suffix()}"
+PUBLICATION_METHODS_OUTPUT_SUBFOLDER = f"PublicationMethods__{run_suffix()}"
 # =============================================================================
 # EDF Channels And Aux CSV Column Mapping
 # =============================================================================

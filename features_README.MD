@@ -29,6 +29,37 @@ PRV plot references use the `combo_nrem` median, p25 and p75 directly. The
 distance between p25 and p75 is IQR. Full-night and segment figures share the
 same references; they do not use segment-local or display-bin percentiles.
 
+## Publication Methods Bundle
+
+`make_publication_figures.py` exports `*__prv_methods.png`, `.pdf`, `.svg`, `.txt`
+and `.json` for each selected recording. The JSON contains:
+
+- `source_edf_sha256`, `source_aux_sha256`, `sample_rate_hz`, `settings`;
+- `example`: waveform samples in original EDF amplitude units, times in seconds
+  from recording start, peaks, local detected intervals in ms, interval-cleaning
+  acceptance, actual time-domain/spectral-window intervals, Welch frequencies in
+  Hz and densities in ms²/Hz, RMSSD/SDNN in ms and LF/HF power separately in ms²;
+- `example.counts`: detected intervals, interval-cleaning rejections, sleep-policy
+  rejections, subsequent combined event/quality/desaturation rejections, and
+  retained intervals (mutually exclusive rejection stages);
+- `overnight`: native analysis-grid metric arrays plus spectral-window centers and
+  scored sleep stages; missing numeric values are JSON `null`;
+- `nrem_summary`: the exact whole-night summary used for figure reference bands.
+- `overnight_display`: separate all-stage (including wake), pre-event-exclusion
+  RMSSD/SDNN and fixed LF/HF traces from interval-cleaned data, for the revised
+  compact figure only; missing estimates remain JSON `null`;
+- `nrem_reference_audit`: contributing light/deep interval counts, valid RMSSD
+  window-center counts by stage, independently recomputed RMSSD p25/median/p75,
+  and confirmation that these match the stored reference distribution.
+
+`--revise-compact-from-bundle` checks source EDF/CSV hashes and scientific
+settings before adding the display stream to a new revision bundle. The original
+analysis arrays and reference values are preserved. The compact manifest records
+the display policy and display-only dotted gap connectors.
+
+The extra publication figure has no LF/HF-ratio panel. It does not change the
+older pipeline's LF/HF-ratio exports or existing report panels.
+
 ## Terminology
 
 - `PAT` = Peripheral Arterial Tone.

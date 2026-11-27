@@ -67,6 +67,7 @@ class RecordingContext:
     sleep_timing_csv_path: Optional[Path] = None
     peaks_pdf_path: Optional[Path] = None
     publication_prv_png_path: Optional[Path] = None
+    publication_methods_paths: Optional[Dict[str, Path]] = None
 
     def __post_init__(self) -> None:
         if not self.edf_base:
